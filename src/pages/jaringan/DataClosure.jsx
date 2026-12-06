@@ -558,6 +558,23 @@ export default function DataClosure() {
           )}
         </div>
       )}
+      {role === 'admin' && (
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+          <button
+            className="btn btn-sm"
+            style={{ background: 'rgba(239,68,68,0.12)', color: 'var(--danger)', border: '1px solid rgba(239,68,68,0.3)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}
+            onClick={() => openBulkDeleteModal('selected')}
+          >
+            <CheckSquare size={13} /> Hapus Yang Dipilih
+            {selectedIds.size > 0 && <span style={{ background: 'var(--danger)', color: '#fff', borderRadius: '20px', padding: '0 6px', fontSize: '10px', fontWeight: 700 }}>{selectedIds.size}</span>}
+          </button>
+          {selectedIds.size > 0 && (
+            <button className="btn btn-secondary btn-sm" style={{ fontSize: '12px' }} onClick={clearSelection}>
+              Batal Pilih
+            </button>
+          )}
+        </div>
+      )}
 
       {/* TABLE */}
       <div className="card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: (!loading && filtered.length === 0) ? 'calc(100vh - 280px)' : 'auto' }}>
@@ -570,7 +587,7 @@ export default function DataClosure() {
             <table className="table" style={{ minWidth: '900px', fontSize: '13px' }}>
               <thead>
                 <tr>
-                  {role === 'superadmin' && (
+                  {['admin', 'superadmin'].includes(role) && (
                     <th style={{ width: '36px', textAlign: 'center', cursor: 'pointer' }} onClick={toggleSelectAll}>
                       {paginated.length > 0 && paginated.every(p => selectedIds.has(p.id))
                         ? <CheckSquare size={14} style={{ color: 'var(--accent)' }} />
@@ -596,7 +613,7 @@ export default function DataClosure() {
                   
                   return (
                     <tr key={item.id} style={{ background: selectedIds.has(item.id) ? 'rgba(59,130,246,0.06)' : undefined }}>
-                      {role === 'superadmin' && (
+                      {['admin', 'superadmin'].includes(role) && (
                         <td style={{ textAlign: 'center', cursor: 'pointer' }} onClick={() => toggleSelect(item.id)}>
                           {selectedIds.has(item.id) ? <CheckSquare size={14} style={{ color: 'var(--accent)' }} /> : <Square size={14} style={{ opacity: 0.4 }} />}
                         </td>
@@ -625,7 +642,7 @@ export default function DataClosure() {
                           {['admin', 'superadmin', 'teknisi'].includes(role) && (
                             <button className="btn btn-sm" style={{ padding: '4px 7px', background: 'rgba(59,130,246,0.1)', color: 'var(--accent)', border: '1px solid rgba(59,130,246,0.25)' }} onClick={() => openEdit(item)}><Edit2 size={12} /></button>
                           )}
-                          {role === 'superadmin' && (
+                          {['admin', 'superadmin'].includes(role) && (
                             <button className="btn btn-sm" style={{ padding: '4px 7px', background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', border: '1px solid rgba(239,68,68,0.25)' }} onClick={() => setConfirmDelete(item)}><Trash2 size={12} /></button>
                           )}
                         </div>

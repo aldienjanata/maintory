@@ -1498,6 +1498,23 @@ export default function DataOdpOdc() {
           )}
         </div>
       )}
+      {role === 'admin' && (
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+          <button
+            className="btn btn-sm"
+            style={{ background: 'rgba(239,68,68,0.12)', color: 'var(--danger)', border: '1px solid rgba(239,68,68,0.3)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}
+            onClick={() => openBulkDeleteModal('selected')}
+          >
+            <CheckSquare size={13} /> Hapus Yang Dipilih
+            {selectedIds.size > 0 && <span style={{ background: 'var(--danger)', color: '#fff', borderRadius: '20px', padding: '0 6px', fontSize: '10px', fontWeight: 700 }}>{selectedIds.size}</span>}
+          </button>
+          {selectedIds.size > 0 && (
+            <button className="btn btn-secondary btn-sm" style={{ fontSize: '12px' }} onClick={clearSelection}>
+              Batal Pilih
+            </button>
+          )}
+        </div>
+      )}
 
       {/* ── TABLE ── */}
       <div className="card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: (!loading && paginated.length === 0) ? 'calc(100vh - 280px)' : 'auto' }}>
@@ -1505,7 +1522,7 @@ export default function DataOdpOdc() {
           <table className="table" style={{ minWidth: '960px', fontSize: '13px' }}>
             <thead>
               <tr>
-                {role === 'superadmin' && (
+                {['admin', 'superadmin'].includes(role) && (
                   <th style={{ width: '36px', textAlign: 'center', cursor: 'pointer' }} onClick={toggleSelectAll}>
                     {paginated.length > 0 && paginated.every(p => selectedIds.has(p.id))
                       ? <CheckSquare size={14} style={{ color: 'var(--accent)' }} />
@@ -1536,7 +1553,7 @@ export default function DataOdpOdc() {
                 const odpCount = device.type === 'ODC' ? devices.filter(d => d.type === 'ODP' && (d.parent_odc === device.device_id || (d.device_id && device.device_id && d.device_id.startsWith(device.device_id + '/')))).length : 0;
                 return (
                 <tr key={device.id} style={{ background: isDismantled ? 'rgba(239,68,68,0.06)' : selectedIds.has(device.id) ? 'rgba(239,68,68,0.06)' : undefined, opacity: isDismantled ? 0.85 : 1 }}>
-                  {role === 'superadmin' && (
+                  {['admin', 'superadmin'].includes(role) && (
                     <td style={{ textAlign: 'center', cursor: 'pointer' }} onClick={() => toggleSelect(device.id)}>
                       {selectedIds.has(device.id)
                         ? <CheckSquare size={14} style={{ color: 'var(--danger)' }} />
@@ -1589,7 +1606,7 @@ export default function DataOdpOdc() {
                       {!isDismantled && <button className="btn btn-secondary btn-sm" style={{ padding: '4px 7px' }} onClick={() => openEdit(device)}><Edit2 size={12} /></button>}
                       {!isDismantled && <button className="btn btn-sm" title="Cabut ODP/ODC" style={{ padding: '4px 7px', background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', border: '1px solid rgba(239,68,68,0.25)' }} onClick={() => { setCabutModal(device); setCabutNotes(''); setCabutDate(format(new Date(), 'yyyy-MM-dd')) }}><Scissors size={12} /></button>}
                       {isDismantled && <button className="btn btn-sm" title="Pulihkan ODP/ODC" style={{ padding: '4px 7px', background: 'rgba(16,185,129,0.1)', color: 'var(--success)', border: '1px solid rgba(16,185,129,0.3)' }} onClick={() => handlePulihkan(device)}><RotateCcw size={12} /></button>}
-                      {role === 'superadmin' && <button className="btn btn-sm" style={{ padding: '4px 7px', background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', border: '1px solid rgba(239,68,68,0.25)' }} onClick={() => setConfirmDelete(device)}><Trash2 size={12} /></button>}
+                      {['admin', 'superadmin'].includes(role) && <button className="btn btn-sm" style={{ padding: '4px 7px', background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', border: '1px solid rgba(239,68,68,0.25)' }} onClick={() => setConfirmDelete(device)}><Trash2 size={12} /></button>}
                     </div></td>
                   )}
                 </tr>
@@ -1613,7 +1630,7 @@ export default function DataOdpOdc() {
                     {!device.status || device.status !== 'dismantled' ? (
                       <button className="btn btn-secondary btn-sm" style={{ padding: '4px 8px' }} onClick={() => openEdit(device)}><Edit2 size={12} /></button>
                     ) : null}
-                    {role === 'superadmin' && (
+                    {['admin', 'superadmin'].includes(role) && (
                       <button className="btn btn-sm" style={{ padding: '4px 8px', background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', border: '1px solid rgba(239,68,68,0.25)' }} onClick={() => setConfirmDelete(device)}><Trash2 size={12} /></button>
                     )}
                   </div>
