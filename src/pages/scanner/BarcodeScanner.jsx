@@ -123,9 +123,33 @@ export default function BarcodeScanner() {
 
   const fetchScans = async () => {
     setLoading(true)
-    const { data } = await supabase.from('barcode_scans').select('*').order('last_scan', { ascending: false })
-    setScans(data || [])
-    setLoading(false)
+    try {
+      let allScans = []
+      let from = 0
+      const step = 1000
+      while (true) {
+        const { data, error } = await supabase
+          .from('barcode_scans')
+          .select('*')
+          .order('last_scan', { ascending: false })
+          .order('id', { ascending: false })
+          .range(from, from + step - 1)
+        if (error) throw error
+        if (data && data.length > 0) {
+          allScans = allScans.concat(data)
+          if (data.length < step) break
+          from += step
+        } else {
+          break
+        }
+      }
+      setScans(allScans)
+    } catch (err) {
+      console.error('Fetch barcode_scans error:', err)
+      toast.error('Gagal memuat data scan')
+    } finally {
+      setLoading(false)
+    }
   }
   // Scan History Modal
   const [historyItem, setHistoryItem] = useState(null)
@@ -610,10 +634,25 @@ export default function BarcodeScanner() {
       applyDataRowStyles(ws)
 
       // ---- Riwayat Scan sheet ----
-      const { data: histRows } = await supabase
-        .from('barcode_scan_history')
-        .select('*, scanner:users!barcode_scan_history_scanned_by_fkey(full_name)')
-        .order('scanned_at', { ascending: true })
+      let histRows = []
+      let histFrom = 0
+      const histStep = 1000
+      while (true) {
+        const { data: histChunk, error: histErr } = await supabase
+          .from('barcode_scan_history')
+          .select('*, scanner:users!barcode_scan_history_scanned_by_fkey(full_name)')
+          .order('scanned_at', { ascending: true })
+          .order('id', { ascending: true })
+          .range(histFrom, histFrom + histStep - 1)
+        if (histErr) throw histErr
+        if (histChunk && histChunk.length > 0) {
+          histRows = histRows.concat(histChunk)
+          if (histChunk.length < histStep) break
+          histFrom += histStep
+        } else {
+          break
+        }
+      }
       if (histRows && histRows.length > 0) {
         const ws2 = wb.addWorksheet('Riwayat Scan')
         const histHdrs = ['No', 'Aksi', 'Info Perubahan', 'Barcode / SN', 'Waktu Scan', 'Kategori', 'Catatan', 'Kondisi ONT', 'Asal ONT', 'Tujuan ONT', 'Oleh']
